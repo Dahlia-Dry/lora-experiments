@@ -1,0 +1,17 @@
+diff --git a/src/mesh/RadioInterface.cpp b/src/mesh/RadioInterface.cpp
+--- a/src/mesh/RadioInterface.cpp
++++ b/src/mesh/RadioInterface.cpp
+@@ -388,7 +388,13 @@
+ #if ARCH_PORTDUINO
+     SPISettings loraSpiSettings(portduino_config.spiSpeed, MSBFIRST, SPI_MODE0);
+ #else
++#ifdef ARCH1_COHOST
++    // ARCH-1 co-host: the SX1276 does not answer at 4 MHz (version register reads 0x00);
++    // 500 kHz is the clock Co-HostSW uses on the same board.
++    SPISettings loraSpiSettings(500000, MSBFIRST, SPI_MODE0);
++#else
+     SPISettings loraSpiSettings(4000000, MSBFIRST, SPI_MODE0);
++#endif
+ #endif
+ 
+ #ifdef ARCH_PORTDUINO

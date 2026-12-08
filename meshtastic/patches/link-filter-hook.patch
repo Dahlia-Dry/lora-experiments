@@ -1,0 +1,29 @@
+diff --git a/src/mesh/RadioLibInterface.cpp b/src/mesh/RadioLibInterface.cpp
+index 8d4b17cda..edadd8d3e 100644
+--- a/src/mesh/RadioLibInterface.cpp
++++ b/src/mesh/RadioLibInterface.cpp
+@@ -11,6 +11,9 @@
+ #include "LoRaFEMInterface.h"
+ #endif
+ #include "error.h"
++#ifdef LINK_FILTER
++#include "link_filter.h"
++#endif
+ #include "main.h"
+ #include "mesh-pb-constants.h"
+ #include <pb_decode.h>
+@@ -1008,6 +1011,14 @@ void RadioLibInterface::handleReceiveInterrupt(const CapturedRxInfo *captured)
+                 return;
+             }
+ 
++#ifdef LINK_FILTER
++            if (!linkAllowed(nodeDB->getNodeNum(), radioBuffer.header.relay_node)) {
++                LOG_DEBUG("LinkFilter drop id=0x%08x relay=0x%02x", radioBuffer.header.id, radioBuffer.header.relay_node);
++                airTime->logAirtime(RX_ALL_LOG, rxMsec);
++                return;
++            }
++#endif
++
+             // Note: we deliver _all_ packets to our router (i.e. our interface is intentionally promiscuous).
+             // This allows the router and other apps on our node to sniff packets (usually routing) between other
+             // nodes.
